@@ -35,3 +35,8 @@ use the editor.
 - TON Connect code loads only via the lazy LocketApp behind ClientOnly in src/routes/index.tsx — the SDK needs window and breaks SSR.
 - @ton/core is dynamically imported with a Buffer polyfill in src/locket/protocol.ts — it expects Node's Buffer in the browser.
 - An empty LOCKET_VAULT means demo mode, which must stay visibly labelled — no fake on-chain claims.
+- The Heart Gate is a UX gate, not access control — anything valuable must be enforced on-chain or server-side, since the client check can be bypassed.
+- Never ask for, store or log seed phrases or private keys; every transaction is signed in the user's wallet via TON Connect.
+- Show amounts and destination before any sendTransaction, and never hardcode a vault address outside config.ts.
+- Swap links only go to swap.coffee with the LOCKET_JETTON constant — no user-supplied token addresses in swap URLs.
+- Keep src/test/gate.test.ts green before changing gate rules or minimums (bunx vitest run).
