@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Protocol constants (jetton, vault address, min USD) live only in src/locket/config.ts — one place for integrators to change.
+- Gate decision logic stays pure in src/locket/gate.ts and is unit-tested — it decides who may enter.
+- TON Connect code loads only via the lazy LocketApp behind ClientOnly in src/routes/index.tsx — the SDK needs window and breaks SSR.
+- @ton/core is dynamically imported with a Buffer polyfill in src/locket/protocol.ts — it expects Node's Buffer in the browser.
+- An empty LOCKET_VAULT means demo mode, which must stay visibly labelled — no fake on-chain claims.
