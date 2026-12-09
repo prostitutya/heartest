@@ -7,6 +7,8 @@ import { DEFAULT_MIN_USD } from "@/locket/config";
 import { HeartButton } from "./HeartButton";
 import { HeartLocket } from "./HeartLocket";
 import { SwapPanel } from "./SwapPanel";
+import { IdentityPanel } from "./IdentityPanel";
+import { useOptionalIdentity } from "@/locket/identity-context";
 
 export interface HeartGateProps {
   /** Minimum $LOCKET holding in USD to enter. Default 5. */
@@ -20,6 +22,7 @@ export interface HeartGateProps {
 /** Drop-in onboarding: wallet connect → $LOCKET balance check → swap → unlock children. */
 export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We need people with HEART.", onPass }: HeartGateProps) {
   const [tonConnect] = useTonConnectUI();
+  const identity = useOptionalIdentity();
   const [mode, setMode] = useState<"intro" | "swap">("intro");
   const [entered, setEntered] = useState(false);
   const gate = useHeartGate(minUsd, mode === "swap" ? 6_000 : undefined);
@@ -53,11 +56,12 @@ export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We n
 
   return (
     <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col items-center px-6 pb-10 pt-4 text-center">
-      <div className="flex w-full justify-end"><TonConnectButton /></div>
+      <div className="flex w-full items-center justify-between gap-3"><p className="font-display text-xl font-semibold text-gold">Locket Heart</p><TonConnectButton /></div>
+      {identity && <IdentityPanel />}
 
       <motion.div initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-        className={mode === "swap" ? "mt-2" : "mt-6"}>
-        <HeartLocket size={mode === "swap" ? 190 : 290} intensity={mode === "swap" ? 0.9 : 0.5} unlocked={passed} />
+        className={mode === "swap" ? "mt-2" : "mt-1"}>
+        <HeartLocket size={mode === "swap" ? 170 : 260} intensity={mode === "swap" ? 0.9 : 0.5} unlocked={passed} look={identity?.look ?? "heart"} soul={identity?.identity.soul ?? "rose"} seed={identity?.identity.seed ?? 0} quiet={identity?.quiet ?? false} />
       </motion.div>
 
       <AnimatePresence mode="wait">

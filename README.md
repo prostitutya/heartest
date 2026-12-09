@@ -28,6 +28,34 @@ The **Heart Gate** is a drop-in onboarding any Mini App can use: connect wallet 
 
 Use `<HeartLocket size={300} intensity={0.5} />` on its own anywhere for the animated locket.
 
+## Personal identities & the Locket atelier
+
+The intro and dashboard share an appearance selector. Four hand-drawn locket crests change the gemstone, frame, colors and particles: Heart Locket, Redo Rebel (paw crest), Utya Club (duck crest), and Prismatic (faceted diamond). Quiet aura stops the locket and background particles; system reduced-motion preferences are respected.
+
+For optional personalization, place `<LocketIdentityProvider>` **inside** TON Connect and around the gate. Copy `src/components/ui/button.tsx` and `dialog.tsx` plus their dependencies when integrating the appearance selector. The ordinary Heart Gate still works without this provider.
+
+```tsx
+<LocketIdentityProvider>
+  <Particles />
+  <HeartGate minUsd={5}><YourApp /></HeartGate>
+</LocketIdentityProvider>
+```
+
+- `useIdentity()` exposes the profile, selected look, deterministic seed, detected evidence, discovery state, refresh and quiet-aura controls. Use it only under the provider.
+- `resolveIdentity()` is pure and tested. It derives a stable signature from the canonical mainnet wallet address, then Telegram ID, then a neutral guest seed. Three material palettes give the heart its rose, jade or ice signature. This hash is decorative, not cryptographic or globally unique.
+- `HeartLocket` also accepts `look`, `soul`, `seed`, `animated` and `quiet`. Preview tiles have no animation. SVG paint IDs are unique per instance.
+- Telegram `initDataUnsafe.user` supplies **unverified display data only**. It is not a login, proof of Premium status, wallet linkage, or proof that a username is owned on-chain. Private in-Telegram gifts cannot be read by this starter. No Telegram IDs or usernames are sent to TonAPI.
+- Discovery reads public mainnet wallet jettons and up to 200 directly owned NFTs through TonAPI. It is cancellable, cached for one minute, has partial-failure states and a manual retry. A changed/disconnected wallet does not inherit the previous wallet's evidence.
+- Matching uses canonical contract/collection addresses, positive raw token balances, NFT ownership and TonAPI's verification flag. Token symbols, artwork and NFT names never unlock an archetype. These third-party observations are cosmetic; even a verified NFT is not a security credential.
+- REDO's configured contract comes from [Tonkeeper's token registry](https://github.com/tonkeeper/ton-assets/blob/main/jettons/REDO.yaml). `$UTYAS`, Redo plush, Utya and Telegram collectible collection allowlists in `config.ts` are intentionally empty until exact addresses are independently confirmed. Their looks remain available as **Style preview**, never as false ownership claims. Other verified owned NFTs suggest Prismatic.
+- Auto chooses the first detected look in Heart → Rebel → Utya → Prismatic order; without supported holdings it uses a personal heart. Manual selection stays available to everyone, is labelled Preview unless detected, and lasts only for the visit. No profile database or browser-storage tracking is added. Theme changes cannot grant entry or alter the $5 gate.
+
+### Adding a collectible collection safely
+
+Verify its exact mainnet address against the issuer and an independent explorer, normalize it to `workchain:64-hex`, then add it to the appropriate allowlist in `src/locket/config.ts`. Add a fixture for a real matching address and a nonmatching counterfeit in `src/test/identity.test.ts`. Never infer identity from a user-supplied token address or metadata. Keep API failures visibly distinct from an empty wallet; do not turn discovery into authorization.
+
+If a future feature needs authenticated Telegram identity or persisted preferences, validate Telegram's signed init data on the server and separately verify wallet ownership with TON proof before associating the accounts. This cosmetic starter deliberately does neither and never claims to.
+
 ## Hooks
 
 - `useHeartGate(minUsd?, pollMs?)` → `{ status, address, holding, refresh }` — status is `disconnected | checking | insufficient | passed | error`.

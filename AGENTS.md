@@ -40,3 +40,8 @@ use the editor.
 - Show amounts and destination before any sendTransaction, and never hardcode a vault address outside config.ts.
 - Swap links only go to swap.coffee with the LOCKET_JETTON constant — no user-supplied token addresses in swap URLs.
 - Keep src/test/gate.test.ts green before changing gate rules or minimums (bunx vitest run).
+- Keep cosmetic identity resolution pure in src/locket/identity.ts and discovery in identity-api.ts — test ownership matching independently of rendering.
+- Match collectible archetypes only against configured canonical addresses, positive balances and verified direct NFT ownership — metadata names and Telegram profile fields can be spoofed.
+- Keep LocketIdentityProvider inside the lazy browser-only TON subtree; HeartLocket and the identity context must remain SSR-safe — the loading screen imports the artwork without the wallet SDK.
+- Scope appearance overrides to the active identity and the current visit; do not persist or authenticate unverified Telegram data — decorative personalization must never change gate or transaction permissions.
+- Keep theme material tokens in src/styles.css with data-attribute look scopes — previews and the page must use the same themed artwork without hardcoded component colors.

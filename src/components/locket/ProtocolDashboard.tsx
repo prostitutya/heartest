@@ -9,22 +9,26 @@ import { HeartLocket } from "./HeartLocket";
 import { LocketLocker } from "./LocketLocker";
 import { ProtocolStats } from "./ProtocolStats";
 import { WithdrawLocket } from "./WithdrawLocket";
+import { IdentityPanel } from "./IdentityPanel";
+import { useIdentity } from "@/locket/identity-context";
 
 const n2 = (n: number | undefined) => (n ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
 
 export function ProtocolDashboard() {
   const { holding } = useHeartGate();
+  const identity = useIdentity();
   const { position, demo } = useLocketProtocol();
   const [tab, setTab] = useState<"lock" | "withdraw">("lock");
   return (
     <motion.main initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4 pb-12 pt-4">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <HeartLocket size={44} intensity={0.3} />
+          <HeartLocket size={44} intensity={0.3} look={identity.look} soul={identity.identity.soul} seed={identity.identity.seed} quiet={identity.quiet} />
           <p className="truncate font-display text-2xl font-semibold text-heart">Locket Heart</p>
         </div>
         <TonConnectButton />
       </header>
+      <IdentityPanel />
       {demo && (
         <p className="rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-center text-xs text-gold">
           Demo vault — lock, claim and withdraw are simulated until the vault contract address is set.
