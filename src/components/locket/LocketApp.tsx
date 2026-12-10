@@ -1,7 +1,7 @@
 import { THEME, TonConnectUIProvider } from "@tonconnect/ui-react";
-import { HeartGate } from "./HeartGate";
+import { HeartCore } from "./HeartCore";
 import { Particles } from "./Particles";
-import { ProtocolDashboard } from "./ProtocolDashboard";
+import { HeartStudio } from "./HeartStudio";
 import { LocketIdentityProvider } from "./LocketIdentityProvider";
 
 /** Browser-only app root (TON Connect needs window). Loaded lazily from the / route. */
@@ -11,9 +11,9 @@ export default function LocketApp() {
       uiPreferences={{ theme: THEME.DARK }}>
       <LocketIdentityProvider>
         <Particles />
-        <HeartGate>
-          <ProtocolDashboard />
-        </HeartGate>
+        <HeartCore>
+          <HeartStudio />
+        </HeartCore>
       </LocketIdentityProvider>
     </TonConnectUIProvider>
   );

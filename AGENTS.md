@@ -45,3 +45,9 @@ use the editor.
 - Keep LocketIdentityProvider inside the lazy browser-only TON subtree; HeartLocket and the identity context must remain SSR-safe — the loading screen imports the artwork without the wallet SDK.
 - Scope appearance overrides to the active identity and the current visit; do not persist or authenticate unverified Telegram data — decorative personalization must never change gate or transaction permissions.
 - Keep theme material tokens in src/styles.css with data-attribute look scopes — previews and the page must use the same themed artwork without hardcoded component colors.
+- Keep HeartCore and its drawer inside the browser-only TON subtree; use the SDK-free reactor-context module for host triggers — this preserves SSR boundaries.
+- Default HeartCore docking to inline and let the host place HeartReactorTrigger in a real layout slot; floating is opt-in with bottomOffset — arbitrary host navigation cannot be collision-detected reliably.
+- Revoke HeartGate children on account switches, disconnects, wrong network and failed fresh checks — a previous wallet's pass must never be reused.
+- Use protocol-reads.ts for positions and totals; never return demo data in production, and disable live mutations until audited get-method and message adapters are connected — setting an address alone is not a safe launch.
+- Do not invent ecosystem usage metrics; show unconfigured registry/indexer states until verified sources exist — wallets, users and integrated apps are different measures.
+- requireTelegram is a presentation check only, never authentication; real protected access requires server-verified signed initData, TON proof and holdings — browser globals can be spoofed.

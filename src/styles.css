@@ -285,6 +285,11 @@ body {
 .identity-avatar { border: 1px solid var(--border); border-radius: 50%; background: color-mix(in oklab, var(--primary) 12%, transparent); }
 .look-tile:hover { background: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--foreground); }
 .appearance-dialog { background: var(--popover); box-shadow: var(--shadow-glow); }
+.heart-dock { position: fixed; z-index: 30; bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px)) + var(--heart-host-bottom, 1rem)); border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); backdrop-filter: blur(16px); }
+.heart-dock-right { right: max(1rem, env(safe-area-inset-right, 0px)); }
+.heart-dock-left { left: max(1rem, env(safe-area-inset-left, 0px)); }
+.reactor-trigger:hover { background: color-mix(in oklab, var(--primary-glow) 8%, transparent); }
+.reactor-sheet { background: var(--background); box-shadow: var(--shadow-glow); padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px)); }
 :root[data-locket-quiet="true"] body { background: var(--background); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }

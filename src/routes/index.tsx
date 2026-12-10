@@ -7,10 +7,10 @@ const LocketApp = lazy(() => import("@/components/locket/LocketApp"));
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Locket Heart — Lock $LOCKET, earn GRAM" },
-      { name: "description", content: "We need people with HEART. Lock $LOCKET on TON, earn pure GRAM, withdraw anytime." },
-      { property: "og:title", content: "Locket Heart — Lock $LOCKET, earn GRAM" },
-      { property: "og:description", content: "We need people with HEART. Lock $LOCKET on TON, earn pure GRAM, withdraw anytime." },
+      { title: "Locket Heart Reactor — A core for your TON Mini App" },
+      { name: "description", content: "A personalized $LOCKET holding gate that folds into your Mini App. Explore the Heart Reactor, GRAM reward demo and developer integration kit." },
+      { property: "og:title", content: "Locket Heart Reactor — A core for your TON Mini App" },
+      { property: "og:description", content: "A native heart for your Mini App, with $LOCKET onboarding, a lock and claim reactor, and an agent-ready integration kit." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

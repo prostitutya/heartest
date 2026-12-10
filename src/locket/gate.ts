@@ -10,7 +10,7 @@ export function evaluateGate(input: {
 }): GateStatus {
   if (!input.connected) return "disconnected";
   if (input.loading) return "checking";
-  if (input.error || input.usdValue === undefined) return "error";
+  if (input.error || input.usdValue === undefined || !Number.isFinite(input.usdValue) || input.usdValue < 0 || !Number.isFinite(input.minUsd) || input.minUsd <= 0) return "error";
   return input.usdValue >= input.minUsd ? "passed" : "insufficient";
 }
 

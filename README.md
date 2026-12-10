@@ -1,21 +1,25 @@
 # ♥ Locket Heart Protocol — Telegram Mini App starter
 
 Lock **$LOCKET** (`EQBSgq-9i6aJhO1HKUK6BcrvuXIs5i4gN4_E2rukQ41gQtqq`) on TON, earn **pure GRAM**, withdraw anytime.
-The **Heart Gate** is a drop-in onboarding any Mini App can use: connect wallet → check $LOCKET → swap if under $5 → unlock.
+The **Heart Core** is drop-in onboarding any Mini App can use: connect wallet → check $LOCKET → swap if under the configured minimum → welcome → fold into a native heart. Tap the heart to open the lock/claim/withdraw reactor without replacing your app.
+
+**Status:** working browser integration starter, not a production security service or deployed rewards protocol. Mainnet holdings are read through TonAPI; the vault is a labelled simulation. No bot token, verified Telegram login, TON proof service, integration registry or live vault read adapter is configured.
 
 ## Drop the Heart Gate into your Mini App (3 minutes)
 
-1. Copy `src/components/locket/`, `src/hooks/`, `src/locket/` and the theme block at the end of `src/styles.css`.
-2. `bun add framer-motion @tonconnect/ui-react @ton/core buffer sonner @tanstack/react-query lucide-react`
+1. Copy `src/components/locket/`, the relevant hooks in `src/hooks/`, `src/locket/`, `src/lib/utils.ts`, and the Locket theme into your application. Also copy the used `src/components/ui/` controls (button, dialog, drawer and switch). Preserve your own fonts, base tokens and app layout rather than replacing your global stylesheet.
+2. `bun add framer-motion @tonconnect/ui-react @ton/core buffer sonner @tanstack/react-query lucide-react vaul @radix-ui/react-dialog @radix-ui/react-slot @radix-ui/react-switch class-variance-authority clsx tailwind-merge zod`
 3. Host a `tonconnect-manifest.json` (see `public/`) with your own URL and a 180×180 PNG icon.
 4. Wrap your app:
 
 ```tsx
 <QueryClientProvider client={queryClient}>
   <TonConnectUIProvider manifestUrl="https://your.app/tonconnect-manifest.json">
-    <HeartGate minUsd={5} onPass={(addr) => console.log("has HEART", addr)}>
-      <YourApp />
-    </HeartGate>
+    <LocketIdentityProvider>
+      <HeartCore dock="inline">
+        <YourApp />
+      </HeartCore>
+    </LocketIdentityProvider>
   </TonConnectUIProvider>
 </QueryClientProvider>
 ```
@@ -26,13 +30,37 @@ The **Heart Gate** is a drop-in onboarding any Mini App can use: connect wallet 
 | `headline` | `"We need people with HEART."` | Main copy |
 | `onPass` | — | Called with the wallet address on entry |
 
+The table above describes the standalone `HeartGate`. `HeartCore` uses the same minimum and adds the reactor shell. Keep the numeric default in `src/locket/config.ts`, not scattered across host integrations.
+
+### Native docking, not an overlay takeover
+
+Place `<HeartReactorTrigger />` inside your existing header, menu or settings layout, under `HeartCore`. The default `dock="inline"` creates **no fixed widget**; the host owns placement and available space. Multiple inline triggers can open the same drawer, but use one primary trigger for the fold animation. Do not mount a trigger outside the gate's children.
+
+| HeartCore prop | Default | Purpose |
+| --- | --- | --- |
+| `dock` | `"inline"` | `inline`, `bottom-right` or `bottom-left` |
+| `bottomOffset` | `"1rem"` | Host bottom-bar height plus spacing, a CSS length; floating only |
+| `minUsd` | configured default | Positive USD holding threshold |
+| `requireTelegram` | `false` | Optional Telegram launch **presentation** check |
+| `telegramUrl` | absent | Your registered `https://t.me/...` Mini App launch link |
+
+Floating is opt-in. Account for your own bottom navigation, keyboard, banners and Telegram safe areas; no widget can guarantee automatic collision avoidance in an arbitrary host app. Prefer inline whenever possible. The drawer uses focus containment, Escape/backdrop dismissal and touch drag dismissal, and does not scale or redesign the host.
+
+The large locket shares its layout animation with the inline trigger. Wallet disconnect, a changed account, a non-mainnet wallet, a balance below the threshold or a failed balance refresh removes the host immediately. The welcome timer is cancelled when the wallet state changes. Holdings refresh every 15 seconds while the gate is mounted, and every 6 seconds during swap; this is **not** continuous server authorization.
+
+### Developer and reactor preview
+
+The starter reveals **Heart Studio**, a minimal integration workspace, after the holding check. Replace it with your existing Mini App, not a new forced navigation shell. The intro's **Preview the reactor** opens only the drawer; it does not pass the holding gate or grant host access. Without a wallet, lock/claim/withdraw cannot run. With no vault configured, all actions are explicitly simulated.
+
+The reactor includes wallet holdings, simulated position and rewards, lock/withdraw controls, protocol totals, source/last-read information, explorer links and honest unconfigured states for ecosystem users and integrated Mini Apps. The **Build with HEART** view offers copyable code and a complete agent prompt, also exported from `src/locket/integration.ts`. Copying a prompt is not one-click deployment.
+
 Use `<HeartLocket size={300} intensity={0.5} />` on its own anywhere for the animated locket.
 
 ## Personal identities & the Locket atelier
 
 The intro and dashboard share an appearance selector. Four hand-drawn locket crests change the gemstone, frame, colors and particles: Heart Locket, Redo Rebel (paw crest), Utya Club (duck crest), and Prismatic (faceted diamond). Quiet aura stops the locket and background particles; system reduced-motion preferences are respected.
 
-For optional personalization, place `<LocketIdentityProvider>` **inside** TON Connect and around the gate. Copy `src/components/ui/button.tsx` and `dialog.tsx` plus their dependencies when integrating the appearance selector. The ordinary Heart Gate still works without this provider.
+For optional personalization, place `<LocketIdentityProvider>` **inside** TON Connect and around the gate. The ordinary Heart Gate and Heart Core still work without this provider. The shipped identity provider changes root theme tokens; for an existing app, scope its theme writes to your own Heart-only wrapper instead of globally retheming the host.
 
 ```tsx
 <LocketIdentityProvider>
@@ -71,7 +99,24 @@ If a future feature needs authenticated Telegram identity or persisted preferenc
 ## Vault contract
 
 Set `VITE_LOCKET_VAULT` (or `LOCKET_VAULT` in `src/locket/config.ts`) to the deployed vault address.
-Until then the app runs a **demo vault**: lock/claim/withdraw are simulated in the browser and protocol stats are sample numbers, clearly labelled in the UI. Plug the vault's get-methods into the `position` / `stats` queries in `useLocketProtocol.ts` once deployed.
+Until then the app runs a **demo vault**: lock/claim/withdraw are simulated in the browser and protocol stats are sample numbers, clearly labelled in the UI. Demo positions are stored locally per wallet for testing, are editable by the user and are not chain state. The on-chain message builders remain available in `protocol.ts`, but **live UI mutations are disabled**. Setting an address does not enable transfers: production reads intentionally return unavailable until audited vault get-methods are connected through `protocol-reads.ts`. Implement and verify the matching write adapters before enabling live actions.
+
+### What “secure your Mini App” actually requires
+
+Do not market this client gate as uncheatable or as authentication. TON Connect supplies an address and signing transport, not a verified server session; browser globals and client code can be spoofed.
+
+Before protecting valuable host resources:
+
+1. Enable a server backend and store the Telegram bot token only in server secrets.
+2. Validate Telegram's signed `initData` with expiry and replay protection; never trust `initDataUnsafe`.
+3. Issue a short-lived single-use challenge and verify domain-bound TON proof, timestamp, network and wallet public-key/account binding server-side.
+4. Read the exact configured mainnet jetton balance and a fresh trusted price server-side; fail closed on errors. Link Telegram and wallet identity only after both proofs succeed.
+5. Enforce authorization on every protected API/resource, use short-lived sessions, rate limits and explicit renewal/revocation. Recheck holding eligibility under the host's documented policy.
+6. Protect payouts and withdrawals in the audited contract itself. A UI drawer, QR code, badge or balance check cannot protect a smart contract.
+
+`requireTelegram` is useful for launch routing, but cannot prove the request originated inside Telegram. Default browser preview remains available for developers; production authentication must never use a preview bypass.
+
+GRAM rewards are contingent on real vault funding and contract economics, not guaranteed self-financing. Counts of unique protocol users need an indexer; integrated Mini Apps need a registered and verified deployment registry. Do not count browser visits, connected wallets or copied prompts as secured apps.
 
 ## Security & safety guidelines (devs and AI agents)
 
@@ -87,11 +132,13 @@ Until then the app runs a **demo vault**: lock/claim/withdraw are simulated in t
 
 ## Going live checklist
 
-1. Deploy and audit the vault, then set `VITE_LOCKET_VAULT`.
-2. Wire `position` / `stats` in `useLocketProtocol.ts` to the vault get-methods.
+1. Deploy and audit the vault; test lock, claim and unrestricted withdrawal on testnet before setting `VITE_LOCKET_VAULT`.
+2. Wire `protocol-reads.ts` to audited vault get-methods, implement matching write adapters and transaction confirmation, and only then enable live mutations. Never show wallet submission as confirmed settlement.
 3. Update the TON Connect manifest URL and icon to your domain.
 4. Run `bunx vitest run`.
 5. Register the Mini App URL with @BotFather.
+6. Complete server Telegram and TON proof verification before claiming protected host access. Configure verified usage sources or keep their unavailable labels.
+7. Place the heart inline and test your real header, bottom navigation, keyboard and Telegram safe areas on mobile. Test disconnects and account changes while the drawer is open.
 
 ## Develop
 

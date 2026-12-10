@@ -1,5 +1,5 @@
 import { TonConnectButton, useTonConnectUI } from "@tonconnect/ui-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useHeartGate } from "@/hooks/useHeartGate";
@@ -9,6 +9,9 @@ import { HeartLocket } from "./HeartLocket";
 import { SwapPanel } from "./SwapPanel";
 import { IdentityPanel } from "./IdentityPanel";
 import { useOptionalIdentity } from "@/locket/identity-context";
+import { useOptionalHeartReactor } from "@/locket/reactor-context";
+import { Button } from "@/components/ui/button";
+import { ArrowUpRight, ShieldCheck } from "lucide-react";
 
 export interface HeartGateProps {
   /** Minimum $LOCKET holding in USD to enter. Default 5. */
@@ -23,18 +26,35 @@ export interface HeartGateProps {
 export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We need people with HEART.", onPass }: HeartGateProps) {
   const [tonConnect] = useTonConnectUI();
   const identity = useOptionalIdentity();
+  const reactor = useOptionalHeartReactor();
+  const reduced = useReducedMotion();
   const [mode, setMode] = useState<"intro" | "swap">("intro");
-  const [entered, setEntered] = useState(false);
-  const gate = useHeartGate(minUsd, mode === "swap" ? 6_000 : undefined);
+  const [enteredAddress, setEnteredAddress] = useState<string | null>(null);
+  const gate = useHeartGate(minUsd, mode === "swap" ? 6_000 : 15_000);
   const wanted = useRef(false);
+  const canEnter = gate.status === "passed" && Boolean(gate.address);
+  const enter = () => {
+    if (!canEnter) return;
+    setEnteredAddress(gate.address);
+    onPass?.(gate.address);
+  };
+
+  // Revoke the host immediately on disconnect, account switch or failed balance check.
+  useEffect(() => {
+    if (gate.status !== "passed" || enteredAddress !== gate.address) setEnteredAddress(null);
+  }, [gate.status, gate.address, enteredAddress]);
 
   // After connecting from a CTA, route straight to the right step.
   useEffect(() => {
-    if (!wanted.current) return;
+    if (!wanted.current) return undefined;
     if (gate.status === "passed") {
-      wanted.current = false;
       toast.success("Welcome, you have HEART ♥");
-      setTimeout(() => { setEntered(true); onPass?.(gate.address); }, 1400);
+      const timer = setTimeout(() => {
+        wanted.current = false;
+        setEnteredAddress(gate.address);
+        onPass?.(gate.address);
+      }, reduced || identity?.quiet ? 200 : 1200);
+      return () => clearTimeout(timer);
     } else if (gate.status === "insufficient") {
       wanted.current = false;
       setMode("swap");
@@ -42,7 +62,8 @@ export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We n
       wanted.current = false;
       toast.error("Couldn't read your balance. Try again in a moment.");
     }
-  }, [gate.status, gate.address, onPass]);
+    return undefined;
+  }, [gate.status, gate.address, onPass, reduced, identity?.quiet]);
 
   const go = (target: "pump" | "check") => {
     wanted.current = true;
@@ -51,7 +72,7 @@ export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We n
     void gate.refresh();
   };
 
-  if (entered) return <>{children}</>;
+  if (enteredAddress === gate.address && canEnter) return <>{children}</>;
   const passed = gate.status === "passed";
 
   return (
@@ -59,7 +80,7 @@ export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We n
       <div className="flex w-full items-center justify-between gap-3"><p className="font-display text-xl font-semibold text-gold">Locket Heart</p><TonConnectButton /></div>
       {identity && <IdentityPanel />}
 
-      <motion.div initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+      <motion.div {...(reactor ? { layoutId: "heart-core-locket" } : {})} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduced ? 0 : 1.1, ease: [0.16, 1, 0.3, 1] }}
         className={mode === "swap" ? "mt-2" : "mt-1"}>
         <HeartLocket size={mode === "swap" ? 170 : 260} intensity={mode === "swap" ? 0.9 : 0.5} unlocked={passed} look={identity?.look ?? "heart"} soul={identity?.identity.soul ?? "rose"} seed={identity?.identity.seed ?? 0} quiet={identity?.quiet ?? false} />
       </motion.div>
@@ -71,7 +92,7 @@ export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We n
             <p className="mt-3 text-muted-foreground">
               {gate.holding?.balance.toLocaleString(undefined, { maximumFractionDigits: 2 })} $LOCKET · ${gate.holding?.usdValue.toFixed(2)}
             </p>
-            <HeartButton className="mt-8" onClick={() => { setEntered(true); onPass?.(gate.address); }}>Enter the Locket ♥</HeartButton>
+            <HeartButton className="mt-8" onClick={enter}>Enter with HEART ♥</HeartButton>
           </motion.div>
         ) : mode === "intro" ? (
           <motion.div key="intro" exit={{ opacity: 0, y: -10 }} className="mt-4 flex w-full flex-col items-center">
@@ -99,10 +120,13 @@ export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We n
               <SwapPanel minUsd={minUsd} currentUsd={gate.holding?.usdValue ?? 0}
                 checking={gate.status === "checking"} onCheck={() => { wanted.current = true; void gate.refresh(); }} />
             )}
-            <button onClick={() => setMode("intro")} className="text-sm text-muted-foreground underline-offset-4 hover:underline">Back</button>
+            <Button variant="link" onClick={() => setMode("intro")} className="text-sm text-muted-foreground">Back</Button>
           </motion.div>
         )}
       </AnimatePresence>
+      {gate.status === "error" && <p role="alert" className="mt-4 text-sm text-destructive">Could not verify mainnet $LOCKET holdings. Reconnect a mainnet wallet or retry.</p>}
+      <p className="mt-6 flex items-center gap-1.5 text-[11px] text-muted-foreground"><ShieldCheck className="size-3" />Wallet holding gate · client-side onboarding</p>
+      {reactor && <Button variant="ghost" onClick={() => reactor.show(true)} className="mt-2 text-xs text-muted-foreground">Preview the reactor<ArrowUpRight className="size-3" /></Button>}
     </div>
   );
 }
