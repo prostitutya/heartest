@@ -1,7 +1,7 @@
-# Heart Reactor
+# Heart Gate refinement
 
-- [ ] Build adaptive inline/floating Heart Core and fold transition without covering host navigation.
-- [ ] Open the existing lock/claim/withdraw dashboard in an accessible reactor drawer.
-- [ ] Add honest protocol/usage data states and a copyable developer integration kit.
-- [ ] Revalidate the wallet gate on account changes and document Telegram/security boundaries.
-- [ ] Verify existing identity tests and desktop/mobile reactor interactions; update developer safeguards.
+- [x] Refine the gate with crimson glass, sculpted framing, and personalized heart artwork.
+- [x] Replace the integration workspace after entry with “Your Mini APP”.
+- [x] Open the integration kit from a button inside the lock/claim reactor.
+- [x] Run all 16 existing tests; check gate, appearance, reactor integration and return on desktop/mobile.
+- [ ] Verify wallet-connected entry and folding with a real eligible wallet (requires a wallet owner to sign).

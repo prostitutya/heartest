@@ -186,8 +186,8 @@
   --color-gold: var(--gold);
   --color-gold-deep: var(--gold-deep);
   --color-rose: var(--rose);
-  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
 }
 body {
   font-family: var(--font-sans);
@@ -293,4 +293,54 @@ body {
 :root[data-locket-quiet="true"] body { background: var(--background); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+
+/* Crimson glass: sculpted edges frame the locket without taking over host layouts. */
+:root {
+  --ribbon-surface: oklch(0.43 0.18 16);
+  --ribbon-edge: oklch(0.77 0.12 17);
+  --gate-ink: oklch(0.98 0.009 12);
+  --gate-sticker: oklch(0.25 0.025 12 / 90%);
+  --gate-shadow: 0 12px 35px oklch(0.06 0.02 12 / 45%);
+  --ribbon-shadow: inset 0 2px 1px oklch(0.97 0.03 12 / 45%), inset 0 -24px 60px oklch(0.17 0.08 12 / 65%), 0 -8px 70px oklch(0.5 0.2 12 / 18%);
+  --action-shadow: inset 0 2px 2px oklch(0.97 0.02 12 / 40%), inset 0 -3px 4px oklch(0.18 0.08 12 / 35%), 0 8px 24px oklch(0.55 0.21 12 / 25%);
+}
+.heart-gate { background: var(--background); color: var(--gate-ink); }
+.gate-nav { margin-top: max(18px, env(safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)); min-height: 64px; padding: 8px 18px; border: 1px solid var(--border); border-radius: 999px; background: var(--gate-sticker); box-shadow: var(--gate-shadow); backdrop-filter: blur(20px); }
+.gate-ribbon { position: absolute; z-index: -1; background: var(--ribbon-surface); border: 1px solid var(--ribbon-edge); box-shadow: var(--ribbon-shadow); pointer-events: none; }
+.gate-ribbon-left { width: 28%; height: 650px; left: -23%; top: 110px; border-radius: 48%; transform: rotate(-24deg); }
+.gate-ribbon-right { width: 28%; height: 650px; right: -24%; top: 140px; border-radius: 48%; transform: rotate(24deg); }
+.gate-ribbon-bottom { width: 140%; height: 240px; bottom: -175px; left: -20%; border-radius: 48% 60% 0 0; transform: rotate(-5deg); }
+.gate-eyebrow { color: var(--muted-foreground); }
+.gate-live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.gate-art-stage { min-height: 280px; }
+.gate-content { width: 100%; max-width: 560px; }
+.gate-headline { font-family: var(--font-display); font-size: 64px; font-weight: 600; line-height: 1.06; letter-spacing: 0; }
+.gate-heart-word { color: var(--primary-glow); text-shadow: 0 3px 28px color-mix(in oklab, var(--primary) 30%, transparent); }
+.gate-sticker { position: absolute; display: flex; align-items: center; gap: 8px; padding: 11px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--gate-sticker); box-shadow: var(--gate-shadow), inset 0 1px 1px color-mix(in oklab, var(--gate-ink) 12%, transparent); font-size: 11px; font-weight: 500; white-space: nowrap; }
+.gate-sticker-one { left: 0; top: 72px; transform: rotate(-8deg); }
+.gate-sticker-two { right: 28px; bottom: 68px; transform: rotate(8deg); }
+.heart-action-primary { background: var(--primary); box-shadow: var(--action-shadow); border: 1px solid color-mix(in oklab, var(--primary-glow) 60%, transparent); }
+.heart-action-primary:hover { background: color-mix(in oklab, var(--primary) 85%, var(--primary-glow)); transform: translateY(-2px); }
+.heart-action-secondary { background: var(--gate-sticker); border: 1px solid var(--border); box-shadow: inset 0 1px 1px color-mix(in oklab, var(--foreground) 10%, transparent); }
+.heart-action-secondary:hover { background: var(--secondary); }
+@media (min-width: 1100px) {
+  .gate-ribbon-left { left: -20%; }
+  .gate-ribbon-right { right: -21%; }
+}
+@media (max-width: 640px) {
+  .gate-nav { min-height: 58px; padding: 6px 12px; }
+  .gate-headline { font-size: 42px; }
+  .gate-art-stage { min-height: 250px; }
+  .gate-sticker { font-size: 9px; padding: 7px 9px; gap: 5px; }
+  .gate-sticker-one { left: -8px; top: 24px; }
+  .gate-sticker-two { right: -8px; bottom: 23px; }
+  .gate-ribbon-left { width: 32%; left: -29%; }
+  .gate-ribbon-right { width: 32%; right: -29%; }
+  .gate-footer { font-size: 8px; }
+}
+@media (max-width: 360px) {
+  .gate-headline { font-size: 36px; }
+  .gate-sticker-one { top: 5px; }
+  .gate-sticker-two { bottom: 5px; }
 }

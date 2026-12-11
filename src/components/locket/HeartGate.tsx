@@ -11,7 +11,7 @@ import { IdentityPanel } from "./IdentityPanel";
 import { useOptionalIdentity } from "@/locket/identity-context";
 import { useOptionalHeartReactor } from "@/locket/reactor-context";
 import { Button } from "@/components/ui/button";
-import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, ShieldCheck, Heart, Sparkles, ArrowRight, Coins } from "lucide-react";
 
 export interface HeartGateProps {
   /** Minimum $LOCKET holding in USD to enter. Default 5. */
@@ -76,57 +76,55 @@ export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We n
   const passed = gate.status === "passed";
 
   return (
-    <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col items-center px-6 pb-10 pt-4 text-center">
-      <div className="flex w-full items-center justify-between gap-3"><p className="font-display text-xl font-semibold text-gold">Locket Heart</p><TonConnectButton /></div>
-      {identity && <IdentityPanel />}
-
-      <motion.div {...(reactor ? { layoutId: "heart-core-locket" } : {})} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduced ? 0 : 1.1, ease: [0.16, 1, 0.3, 1] }}
-        className={mode === "swap" ? "mt-2" : "mt-1"}>
-        <HeartLocket size={mode === "swap" ? 170 : 260} intensity={mode === "swap" ? 0.9 : 0.5} unlocked={passed} look={identity?.look ?? "heart"} soul={identity?.identity.soul ?? "rose"} seed={identity?.identity.seed ?? 0} quiet={identity?.quiet ?? false} />
-      </motion.div>
-
-      <AnimatePresence mode="wait">
-        {passed ? (
-          <motion.div key="pass" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-6">
-            <h1 className="font-display text-5xl font-semibold text-heart">Welcome, you have HEART.</h1>
-            <p className="mt-3 text-muted-foreground">
-              {gate.holding?.balance.toLocaleString(undefined, { maximumFractionDigits: 2 })} $LOCKET · ${gate.holding?.usdValue.toFixed(2)}
-            </p>
-            <HeartButton className="mt-8" onClick={enter}>Enter with HEART ♥</HeartButton>
+    <main className="heart-gate relative z-10 isolate min-h-dvh overflow-hidden">
+      <div className="gate-ribbon gate-ribbon-left" aria-hidden="true" />
+      <div className="gate-ribbon gate-ribbon-right" aria-hidden="true" />
+      <div className="gate-ribbon gate-ribbon-bottom" aria-hidden="true" />
+      <header className="gate-nav relative z-10 mx-auto flex w-[calc(100%-32px)] max-w-5xl items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5"><Heart className="size-5 shrink-0 fill-primary text-primary" /><p className="text-base font-semibold">locket<span className="text-primary-glow">.heart</span></p></div>
+        <TonConnectButton />
+      </header>
+      <div className="relative mx-auto flex max-w-3xl flex-col items-center px-6 pb-8 text-center">
+        <p className="gate-eyebrow mt-8 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em]"><span className="gate-live-dot" />TON · THE HEART PROTOCOL</p>
+        <div className="gate-art-stage relative mt-1 flex w-full items-center justify-center">
+          <span className="gate-sticker gate-sticker-one"><Sparkles className="size-4 text-gold" />Your heart. Your signature.</span>
+          <span className="gate-sticker gate-sticker-two"><Coins className="size-4 text-primary-glow" />$LOCKET → GRAM</span>
+          <motion.div {...(reactor ? { layoutId: "heart-core-locket" } : {})} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduced ? 0 : 1.1, ease: [0.16, 1, 0.3, 1] }}>
+            <HeartLocket size={mode === "swap" ? 180 : 280} intensity={mode === "swap" ? 0.9 : 0.5} unlocked={passed} look={identity?.look ?? "heart"} soul={identity?.identity.soul ?? "rose"} seed={identity?.identity.seed ?? 0} quiet={identity?.quiet ?? false} />
           </motion.div>
-        ) : mode === "intro" ? (
-          <motion.div key="intro" exit={{ opacity: 0, y: -10 }} className="mt-4 flex w-full flex-col items-center">
-            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}
-              className="font-display text-5xl font-semibold leading-[1.05] text-heart">{headline}</motion.h1>
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}
-              className="mt-5 text-[15px] leading-relaxed text-muted-foreground">
-              If you don't hold any <span className="text-gold">$LOCKET</span>… The only way to enter is to{" "}
-              <span className="font-semibold text-foreground">Pump my HEART</span>. Swap anything for at least{" "}
-              <span className="text-gold">${minUsd}</span> into $LOCKET.
-            </motion.p>
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 }} className="mt-8 grid w-full gap-3">
-              <HeartButton onClick={() => go("pump")} className="py-5 text-lg">Pump my HEART ♥</HeartButton>
-              <HeartButton variant="ghost" onClick={() => go("check")} loading={gate.status === "checking" && wanted.current}>
-                I already have HEART
-              </HeartButton>
+        </div>
+        <AnimatePresence mode="wait">
+          {passed ? (
+            <motion.div key="pass" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="gate-content">
+              <h1 className="gate-headline">Welcome,<br /><span className="text-primary-glow">you have HEART.</span></h1>
+              <p className="mt-4 text-muted-foreground">{gate.holding?.balance.toLocaleString(undefined, { maximumFractionDigits: 2 })} $LOCKET · ${gate.holding?.usdValue.toFixed(2)}</p>
+              <HeartButton className="mt-6" onClick={enter}>Enter with HEART<ArrowRight className="size-4" /></HeartButton>
             </motion.div>
-          </motion.div>
-        ) : (
-          <motion.div key="swap" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 flex w-full flex-col items-center gap-4">
-            <h2 className="font-display text-4xl font-semibold text-heart">Pump my HEART</h2>
-            {gate.status === "disconnected" ? (
-              <HeartButton onClick={() => tonConnect.openModal()}>Connect wallet</HeartButton>
-            ) : (
-              <SwapPanel minUsd={minUsd} currentUsd={gate.holding?.usdValue ?? 0}
-                checking={gate.status === "checking"} onCheck={() => { wanted.current = true; void gate.refresh(); }} />
-            )}
-            <Button variant="link" onClick={() => setMode("intro")} className="text-sm text-muted-foreground">Back</Button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      {gate.status === "error" && <p role="alert" className="mt-4 text-sm text-destructive">Could not verify mainnet $LOCKET holdings. Reconnect a mainnet wallet or retry.</p>}
-      <p className="mt-6 flex items-center gap-1.5 text-[11px] text-muted-foreground"><ShieldCheck className="size-3" />Wallet holding gate · client-side onboarding</p>
-      {reactor && <Button variant="ghost" onClick={() => reactor.show(true)} className="mt-2 text-xs text-muted-foreground">Preview the reactor<ArrowUpRight className="size-3" /></Button>}
-    </div>
+          ) : mode === "intro" ? (
+            <motion.div key="intro" exit={{ opacity: 0, y: -10 }} className="gate-content flex flex-col items-center">
+              <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.3 }} className="gate-headline">{headline === "We need people with HEART." ? <>We need people<br />with <span className="gate-heart-word">HEART.</span></> : headline}</motion.h1>
+              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduced ? 0 : 0.5 }} className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+                If you don’t hold any <span className="font-semibold text-foreground">$LOCKET</span>… The only way to enter is to <span className="font-semibold text-foreground">Pump my HEART</span>.<br />Swap anything for at least <span className="font-semibold text-gold">${minUsd}</span> into $LOCKET.
+              </motion.p>
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.7 }} className="mt-6 grid w-full max-w-sm gap-3">
+                <HeartButton onClick={() => go("pump")}>Pump my HEART<Heart className="size-4 fill-current" /><ArrowUpRight className="size-4" /></HeartButton>
+                <HeartButton variant="ghost" onClick={() => go("check")} loading={gate.status === "checking" && wanted.current}>I already have HEART<ArrowRight className="size-4" /></HeartButton>
+              </motion.div>
+            </motion.div>
+          ) : (
+            <motion.div key="swap" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="gate-content flex flex-col items-center gap-4">
+              <h2 className="font-display text-4xl font-semibold">Pump my <span className="text-primary-glow">HEART</span></h2>
+              {gate.status === "disconnected" ? <HeartButton onClick={() => tonConnect.openModal()}>Connect wallet</HeartButton> : <SwapPanel minUsd={minUsd} currentUsd={gate.holding?.usdValue ?? 0} checking={gate.status === "checking"} onCheck={() => { wanted.current = true; void gate.refresh(); }} />}
+              <Button variant="link" onClick={() => setMode("intro")} className="text-sm text-muted-foreground">Back</Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {gate.status === "error" && <p role="alert" className="mt-4 max-w-sm text-sm text-destructive">Could not verify mainnet $LOCKET holdings. Reconnect a mainnet wallet or retry.</p>}
+        <div className="mt-5 w-full max-w-sm">{identity && <IdentityPanel />}</div>
+        <p className="mt-3 flex items-center gap-1.5 text-[10px] text-muted-foreground"><ShieldCheck className="size-3" />Wallet holding gate · client-side onboarding</p>
+        {reactor && <Button variant="ghost" onClick={() => reactor.show(true)} className="mt-2 text-xs text-muted-foreground">Preview the reactor<ArrowUpRight className="size-3" /></Button>}
+      </div>
+      <footer className="gate-footer relative z-10 mx-auto flex max-w-5xl items-center justify-between gap-3 border-t border-border px-6 py-5 text-[10px] text-muted-foreground"><span>A LITTLE HEART. A WHOLE NEW WORLD.</span><span>POWERED BY $LOCKET</span></footer>
+    </main>
   );
 }

@@ -1,6 +1,6 @@
 import { LayoutGroup, motion } from "framer-motion";
 import { useCallback, useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { X, ArrowLeft, Code2, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { HeartReactorContext, type HeartDock } from "@/locket/reactor-context";
@@ -56,11 +56,11 @@ export function HeartCore({ children, minUsd = DEFAULT_MIN_USD, dock = "inline",
             <DrawerDescription>{preview ? "Reactor preview · no host access granted" : "Your $LOCKET position & pure GRAM rewards"}</DrawerDescription>
             <Button variant="ghost" size="icon" onClick={close} className="absolute right-4 top-4" aria-label="Close Heart Reactor"><X /></Button>
           </DrawerHeader>
-          <div className="grid grid-cols-2 border-y border-border px-5" role="tablist" aria-label="Reactor views">
-            {(["reactor", "integrate"] as const).map((item) => <Button key={item} id={`${id}-${item}-tab`} role="tab" aria-controls={`${id}-${item}-panel`} aria-selected={tab === item} variant="ghost" className={`rounded-none border-b-2 ${tab === item ? "border-primary-glow text-foreground" : "border-transparent text-muted-foreground"}`} onClick={() => setTab(item)}>{item === "reactor" ? "My reactor" : "Build with HEART"}</Button>)}
-          </div>
-          <div id={`${id}-${tab}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}-tab`} className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-8 pt-4">
-            {tab === "reactor" ? <ProtocolDashboard embedded minUsd={minUsd} /> : <IntegrationKit dock={dock} />}
+          <div id={`${id}-${tab}-panel`}  className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-8 pt-4">
+            {tab === "reactor" ? <>
+              <ProtocolDashboard embedded minUsd={minUsd} />
+              <Button variant="outline" className="mt-5 w-full" onClick={() => setTab("integrate")}><Code2 />Integrate HEART in your App<ArrowUpRight /></Button>
+            </> : <><Button variant="ghost" className="mb-4" onClick={() => setTab("reactor")}><ArrowLeft />Back to lock & claim</Button><IntegrationKit dock={dock} /></>}
           </div>
         </DrawerContent>
       </Drawer>

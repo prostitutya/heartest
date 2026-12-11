@@ -51,3 +51,5 @@ use the editor.
 - Use protocol-reads.ts for positions and totals; never return demo data in production, and disable live mutations until audited get-method and message adapters are connected — setting an address alone is not a safe launch.
 - Do not invent ecosystem usage metrics; show unconfigured registry/indexer states until verified sources exist — wallets, users and integrated apps are different measures.
 - requireTelegram is a presentation check only, never authentication; real protected access requires server-verified signed initData, TON proof and holdings — browser globals can be spoofed.
+
+- Keep the post-gate demo canvas minimal and integration inside the reactor with a return action — host content must not be replaced by developer onboarding.
