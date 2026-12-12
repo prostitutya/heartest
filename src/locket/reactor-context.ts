@@ -5,7 +5,7 @@ export interface HeartReactorState {
   open: boolean;
   preview: boolean;
   minUsd: number;
-  show: (preview?: boolean) => void;
+  show: (preview?: boolean, view?: "reactor" | "integrate") => void;
   close: () => void;
 }
 

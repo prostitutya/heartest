@@ -12,6 +12,7 @@ export function LocketIdentityProvider({ children }: { children: ReactNode }) {
   const tonWallet = useTonWallet();
   const mainnet = tonWallet?.account.chain === "-239";
   const [profile, setProfile] = useState<TelegramProfile | null>(null);
+  const [haptics, setHaptics] = useState(false);
   const [quiet, setQuiet] = useState(false);
   const [override, setOverride] = useState<{ key: string; look: Look } | null>(null);
   useEffect(() => { setProfile(readTelegramProfile()); }, []);
@@ -44,7 +45,7 @@ export function LocketIdentityProvider({ children }: { children: ReactNode }) {
       loading: Boolean(address) && mainnet && query.isFetching,
       error: Boolean(address) && (!mainnet || query.isError),
       refresh: () => { if (mainnet && address) void query.refetch(); },
-      quiet, setQuiet,
+      quiet, setQuiet, haptics, setHaptics,
     }}>
       <MotionConfig reducedMotion={quiet ? "always" : "user"}>{children}</MotionConfig>
     </IdentityContext.Provider>

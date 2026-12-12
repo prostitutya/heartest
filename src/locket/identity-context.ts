@@ -12,6 +12,8 @@ export interface IdentityContextValue {
   loading: boolean;
   error: boolean;
   refresh: () => void;
+  haptics: boolean;
+  setHaptics: (enabled: boolean) => void;
   quiet: boolean;
   setQuiet: (quiet: boolean) => void;
 }

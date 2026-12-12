@@ -1,3 +1,5 @@
+import { useServerFn } from "@tanstack/react-start";
+import { checkTelegramLaunch } from "@/locket/telegram.functions";
 import { LayoutGroup, motion } from "framer-motion";
 import { useCallback, useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { X, ArrowLeft, Code2, ArrowUpRight } from "lucide-react";
@@ -29,19 +31,35 @@ export function HeartCore({ children, minUsd = DEFAULT_MIN_USD, dock = "inline",
   const [preview, setPreview] = useState(false);
   const [tab, setTab] = useState<"reactor" | "integrate">("reactor");
   const gate = useHeartGate(minUsd, 15_000);
-  const show = useCallback((isPreview = false) => { setPreview(isPreview); setTab("reactor"); setOpen(true); }, []);
+  const show = useCallback((isPreview = false, view: "reactor" | "integrate" = "reactor") => { setPreview(isPreview); setTab(view); setOpen(true); }, []);
   const close = useCallback(() => setOpen(false), []);
   useEffect(() => { if (!preview && gate.status !== "passed") setOpen(false); }, [gate.status, preview]);
   const value = useMemo(() => ({ open, preview, minUsd, show, close }), [open, preview, minUsd, show, close]);
   const telegram = (window as Window & { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp;
   const telegramPresent = Boolean(telegram?.initData);
+  const verifyLaunch = useServerFn(checkTelegramLaunch);
+  const [verification, setVerification] = useState<"checking" | "verified" | "rejected" | "unconfigured">("checking");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!requireTelegram) return;
+    let cancelled = false;
+    let expiry: ReturnType<typeof setTimeout> | undefined;
+    setVerification("checking");
+    if (!telegram?.initData) { setVerification("rejected"); return; }
+    void verifyLaunch({ data: { initData: telegram.initData } }).then((result) => {
+      if (cancelled) return;
+      setVerification(result.status);
+      if (result.status === "verified") expiry = setTimeout(() => setVerification("rejected"), Math.max(0, result.expiresAt * 1000 - Date.now()));
+    }).catch(() => { if (!cancelled) setVerification("rejected"); });
+    return () => { cancelled = true; if (expiry) clearTimeout(expiry); };
+  }, [requireTelegram, telegram?.initData, verifyLaunch, attempt]);
   let safeTelegramUrl: string | undefined;
   try {
     const url = new URL(telegramUrl ?? "");
     if (url.protocol === "https:" && url.hostname === "t.me" && !url.username && !url.password) safeTelegramUrl = url.href;
   } catch { /* Unconfigured link stays absent, never invented. */ }
 
-  if (requireTelegram && !telegramPresent) return <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-5 px-6 text-center"><h1 className="font-display text-4xl text-heart">Locket Heart</h1><p className="text-muted-foreground">Open this Mini App in Telegram.</p>{safeTelegramUrl ? <Button asChild><a href={safeTelegramUrl}>Open in Telegram</a></Button> : <p className="text-xs text-gold">The owner has not configured a Telegram launch link yet.</p>}<p className="text-xs text-muted-foreground">Telegram launch check only. Protected access requires server verification.</p></main>;
+  if (requireTelegram && (!telegramPresent || verification !== "verified")) return <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-5 px-6 text-center"><h1 className="font-display text-4xl text-heart">Locket Heart</h1><p className="text-muted-foreground">{verification === "checking" && telegramPresent ? "Checking Telegram launch…" : verification === "unconfigured" ? "Telegram verification is not configured." : "Open or relaunch this Mini App in Telegram."}</p>{safeTelegramUrl ? <Button asChild><a href={safeTelegramUrl}>Open in Telegram</a></Button> : <p className="text-xs text-gold">The owner has not configured a Telegram launch link yet.</p>}<p className="text-xs text-muted-foreground">Signed launch check only. Wallet ownership and protected content still require independent authorization.</p><Button variant="outline" disabled={verification === "checking" && telegramPresent} onClick={() => setAttempt((value) => value + 1)}>Retry verification</Button></main>;
 
   return <HeartReactorContext.Provider value={value}>
     <LayoutGroup id={id}>

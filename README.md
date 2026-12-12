@@ -3,7 +3,7 @@
 Lock **$LOCKET** (`EQBSgq-9i6aJhO1HKUK6BcrvuXIs5i4gN4_E2rukQ41gQtqq`) on TON, earn **pure GRAM**, withdraw anytime.
 The **Heart Core** is drop-in onboarding any Mini App can use: connect wallet → check $LOCKET → swap if under the configured minimum → welcome → fold into a native heart. Tap the heart to open the lock/claim/withdraw reactor without replacing your app.
 
-**Status:** working browser integration starter, not a production security service or deployed rewards protocol. Mainnet holdings are read through TonAPI; the vault is a labelled simulation. No bot token, verified Telegram login, TON proof service, integration registry or live vault read adapter is configured.
+**Status:** working browser integration starter, not a production security service or deployed rewards protocol. Mainnet holdings are read through TonAPI; the vault is a labelled simulation. Lovable Cloud and a securely stored bot token power optional signed Telegram launch verification. This is not a wallet-linked login: TON proof, replay-safe authorization, a deployment registry and live vault adapters remain unfinished.
 
 ## Drop the Heart Gate into your Mini App (3 minutes)
 
@@ -27,7 +27,7 @@ The **Heart Core** is drop-in onboarding any Mini App can use: connect wallet �
 | Prop | Default | |
 | --- | --- | --- |
 | `minUsd` | `5` | USD value of $LOCKET needed to enter |
-| `headline` | `"We need people with HEART."` | Main copy |
+| `headline` | `"NO HEART. NO ENTRY."` | Main copy |
 | `onPass` | — | Called with the wallet address on entry |
 
 The table above describes the standalone `HeartGate`. `HeartCore` uses the same minimum and adds the reactor shell. Keep the numeric default in `src/locket/config.ts`, not scattered across host integrations.
@@ -41,7 +41,7 @@ Place `<HeartReactorTrigger />` inside your existing header, menu or settings la
 | `dock` | `"inline"` | `inline`, `bottom-right` or `bottom-left` |
 | `bottomOffset` | `"1rem"` | Host bottom-bar height plus spacing, a CSS length; floating only |
 | `minUsd` | configured default | Positive USD holding threshold |
-| `requireTelegram` | `false` | Optional Telegram launch **presentation** check |
+| `requireTelegram` | `false` | Optional server-verified signed Telegram launch check (not wallet authorization) |
 | `telegramUrl` | absent | Your registered `https://t.me/...` Mini App launch link |
 
 Floating is opt-in. Account for your own bottom navigation, keyboard, banners and Telegram safe areas; no widget can guarantee automatic collision avoidance in an arbitrary host app. Prefer inline whenever possible. The drawer uses focus containment, Escape/backdrop dismissal and touch drag dismissal, and does not scale or redesign the host.
@@ -50,7 +50,7 @@ The large locket shares its layout animation with the inline trigger. Wallet dis
 
 ### Developer and reactor preview
 
-The starter reveals **Heart Studio**, a minimal integration workspace, after the holding check. Replace it with your existing Mini App, not a new forced navigation shell. The intro's **Preview the reactor** opens only the drawer; it does not pass the holding gate or grant host access. Without a wallet, lock/claim/withdraw cannot run. With no vault configured, all actions are explicitly simulated.
+The starter reveals **Your Mini APP**, a minimal host canvas, after the holding check. Replace it with your existing Mini App, not a new forced navigation shell. The intro's **Preview the reactor** opens only the drawer; it does not pass the holding gate or grant host access. Without a wallet, lock/claim/withdraw cannot run. With no vault configured, all actions are explicitly simulated.
 
 The reactor includes wallet holdings, simulated position and rewards, lock/withdraw controls, protocol totals, source/last-read information, explorer links and honest unconfigured states for ecosystem users and integrated Mini Apps. The **Build with HEART** view offers copyable code and a complete agent prompt, also exported from `src/locket/integration.ts`. Copying a prompt is not one-click deployment.
 
@@ -58,7 +58,7 @@ Use `<HeartLocket size={300} intensity={0.5} />` on its own anywhere for the ani
 
 ## Personal identities & the Locket atelier
 
-The intro and dashboard share an appearance selector. Four hand-drawn locket crests change the gemstone, frame, colors and particles: Heart Locket, Redo Rebel (paw crest), Utya Club (duck crest), and Prismatic (faceted diamond). Quiet aura stops the locket and background particles; system reduced-motion preferences are respected.
+The intro and dashboard share an appearance selector. Five hand-drawn locket crests change the gemstone, frame, colors and particles: Heart Locket, Redo Rebel (paw crest), Utya Club (duck crest), Feline Club (cat crest), and Prismatic (faceted diamond). Quiet aura stops the locket and background particles; system reduced-motion preferences are respected.
 
 For optional personalization, place `<LocketIdentityProvider>` **inside** TON Connect and around the gate. The ordinary Heart Gate and Heart Core still work without this provider. The shipped identity provider changes root theme tokens; for an existing app, scope its theme writes to your own Heart-only wrapper instead of globally retheming the host.
 
@@ -76,13 +76,13 @@ For optional personalization, place `<LocketIdentityProvider>` **inside** TON Co
 - Discovery reads public mainnet wallet jettons and up to 200 directly owned NFTs through TonAPI. It is cancellable, cached for one minute, has partial-failure states and a manual retry. A changed/disconnected wallet does not inherit the previous wallet's evidence.
 - Matching uses canonical contract/collection addresses, positive raw token balances, NFT ownership and TonAPI's verification flag. Token symbols, artwork and NFT names never unlock an archetype. These third-party observations are cosmetic; even a verified NFT is not a security credential.
 - REDO's configured contract comes from [Tonkeeper's token registry](https://github.com/tonkeeper/ton-assets/blob/main/jettons/REDO.yaml). `$UTYAS`, Redo plush, Utya and Telegram collectible collection allowlists in `config.ts` are intentionally empty until exact addresses are independently confirmed. Their looks remain available as **Style preview**, never as false ownership claims. Other verified owned NFTs suggest Prismatic.
-- Auto chooses the first detected look in Heart → Rebel → Utya → Prismatic order; without supported holdings it uses a personal heart. Manual selection stays available to everyone, is labelled Preview unless detected, and lasts only for the visit. No profile database or browser-storage tracking is added. Theme changes cannot grant entry or alter the $5 gate.
+- Auto chooses the first detected look in Heart → Rebel → Utya → Feline → Prismatic order; without supported holdings it uses a personal heart. Manual selection stays available to everyone, is labelled Preview unless detected, and lasts only for the visit. No profile database or browser-storage tracking is added. Theme changes cannot grant entry or alter the $5 gate.
 
 ### Adding a collectible collection safely
 
 Verify its exact mainnet address against the issuer and an independent explorer, normalize it to `workchain:64-hex`, then add it to the appropriate allowlist in `src/locket/config.ts`. Add a fixture for a real matching address and a nonmatching counterfeit in `src/test/identity.test.ts`. Never infer identity from a user-supplied token address or metadata. Keep API failures visibly distinct from an empty wallet; do not turn discovery into authorization.
 
-If a future feature needs authenticated Telegram identity or persisted preferences, validate Telegram's signed init data on the server and separately verify wallet ownership with TON proof before associating the accounts. This cosmetic starter deliberately does neither and never claims to.
+If a future feature needs authenticated Telegram identity or persisted preferences, validate Telegram's signed init data on the server and separately verify wallet ownership with TON proof before associating the accounts. The optional launch check now validates signed Telegram data; it does not link a wallet or create an authorization session.
 
 ## Hooks
 
@@ -114,7 +114,7 @@ Before protecting valuable host resources:
 5. Enforce authorization on every protected API/resource, use short-lived sessions, rate limits and explicit renewal/revocation. Recheck holding eligibility under the host's documented policy.
 6. Protect payouts and withdrawals in the audited contract itself. A UI drawer, QR code, badge or balance check cannot protect a smart contract.
 
-`requireTelegram` is useful for launch routing, but cannot prove the request originated inside Telegram. Default browser preview remains available for developers; production authentication must never use a preview bypass.
+`requireTelegram` now requires a valid bot-signed launch payload and fails closed on missing, expired or rejected data. A valid payload can still be replayed within its lifetime; it is not proof of an active Telegram client or wallet-linked resource access. Default browser preview remains available for developers; production authentication must never use a preview bypass.
 
 GRAM rewards are contingent on real vault funding and contract economics, not guaranteed self-financing. Counts of unique protocol users need an indexer; integrated Mini Apps need a registered and verified deployment registry. Do not count browser visits, connected wallets or copied prompts as secured apps.
 
@@ -145,3 +145,32 @@ GRAM rewards are contingent on real vault funding and contract economics, not gu
 ```sh
 bun install && bun run dev   # tests: bunx vitest run
 ```
+
+
+## Gift wallet, Heart Shell and builder launchpad
+
+`GiftWallet` replaces the default blue connect control with original gift-inspired Heart Locket, plush, cat and dogg miniatures. It still opens TON Connect's wallet chooser and exposes copy address/disconnect for an active wallet. Artwork is illustrative, not an expensive-gift ranking or an ownership claim. The active appearance can be manually previewed. Discovery counts refer to verified directly owned public NFTs, not private Telegram gifts. No floor-price feed is configured. Canonical allowlists for Heart Lockets, Redo plush, Scared Cats, Skitty and Snoop Dogg remain empty until independently confirmed.
+
+Existing apps should keep `HeartCore` plus an inline trigger. New apps can explicitly adopt the theme:
+
+```tsx
+<HeartCore>
+  <HeartShell title="My Mini App"><MyContent /></HeartShell>
+</HeartCore>
+```
+
+`HeartShell` supplies a native header slot for the heart and a themed content area; it belongs **inside** HeartCore. Copy the theme tokens for a new app; preserve existing base tokens and scope identity theme writes when integrating an old app. Do not duplicate the host's header or navigation. The launchpad's design selector exports the corresponding code and agent prompt. Lovable, Cursor and Windsurf links are ordinary builder website links, not a published package, automatic remix or deployment API. Import the source and configure your own manifest and bot before deployment. Platform badges are controlled by the platform plan and settings, not CSS or DOM hiding.
+
+## GRAM reward-routing plans
+
+The launchpad exports reviewed JSON for developer funding, own-token buyback, player pools or custom splits. This is a **design-only planner**, not an executed contract. Shares must be integer percentages from 0 to 100 and total 100; every nonzero destination needs a valid mainnet address. It never changes a user's claim entitlement, lock position or withdrawal permission. Only developer-owned rewards or separately consented pools may fund a route. A syntactically valid address is not a verified recipient or safe token.
+
+Before executing a plan, build and audit a router with recipient/token allowlists, funding/consent checks, chain confirmation, fresh quotes, slippage/deadline caps, gas accounting and failure/refund handling. Burn functionality depends on the target token and must not be assumed. Never execute exported JSON directly as trusted instructions. No guaranteed yield, buyback or self-financing claims.
+
+## Signed Telegram launch verification
+
+`checkTelegramLaunch` is a POST server function using the existing encrypted `TELEGRAM_BOT_TOKEN`. The token is read only inside its server handler. It checks Telegram's HMAC, rejects duplicate query fields, validates the signed user ID and limits payload age to five minutes (30-second forward clock allowance). Responses are `no-store`; payloads, tokens and identities are never logged. `HeartCore requireTelegram` blocks missing/rejected/unconfigured checks and revokes its visible subtree when the signed launch expires. Relaunch in Telegram for fresh data. Developer browser preview is the default when `requireTelegram` is false; do not use it for protected production resources.
+
+This endpoint creates no session, consumes no single-use challenge, authenticates no wallet and persists no identity. Complete persistent replay protection, domain-bound TON proof and resource-level server authorization separately before advertising security. Never trust a browser status flag as authorization. Publish the app to deploy the server function and the configured secret to the published site.
+
+Tap haptics are opt-in through the atelier and disabled by quiet aura/reduced motion. Continuous heartbeat vibration is deliberately avoided.

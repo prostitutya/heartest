@@ -1,9 +1,11 @@
-import { TonConnectButton, useTonConnectUI } from "@tonconnect/ui-react";
+import { useTonConnectUI } from "@tonconnect/ui-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useHeartGate } from "@/hooks/useHeartGate";
 import { DEFAULT_MIN_USD } from "@/locket/config";
+import { GiftWallet } from "./GiftWallet";
+import { heartHaptic } from "@/locket/haptics";
 import { HeartButton } from "./HeartButton";
 import { HeartLocket } from "./HeartLocket";
 import { SwapPanel } from "./SwapPanel";
@@ -23,7 +25,7 @@ export interface HeartGateProps {
 }
 
 /** Drop-in onboarding: wallet connect → $LOCKET balance check → swap → unlock children. */
-export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We need people with HEART.", onPass }: HeartGateProps) {
+export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "NO HEART. NO ENTRY.", onPass }: HeartGateProps) {
   const [tonConnect] = useTonConnectUI();
   const identity = useOptionalIdentity();
   const reactor = useOptionalHeartReactor();
@@ -66,6 +68,7 @@ export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We n
   }, [gate.status, gate.address, onPass, reduced, identity?.quiet]);
 
   const go = (target: "pump" | "check") => {
+    heartHaptic(Boolean(identity?.haptics && !identity.quiet));
     wanted.current = true;
     if (gate.status === "disconnected") return void tonConnect.openModal();
     if (target === "pump" && gate.status !== "passed") setMode("swap");
@@ -82,7 +85,7 @@ export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We n
       <div className="gate-ribbon gate-ribbon-bottom" aria-hidden="true" />
       <header className="gate-nav relative z-10 mx-auto flex w-[calc(100%-32px)] max-w-5xl items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5"><Heart className="size-5 shrink-0 fill-primary text-primary" /><p className="text-base font-semibold">locket<span className="text-primary-glow">.heart</span></p></div>
-        <TonConnectButton />
+        <GiftWallet />
       </header>
       <div className="relative mx-auto flex max-w-3xl flex-col items-center px-6 pb-8 text-center">
         <p className="gate-eyebrow mt-8 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em]"><span className="gate-live-dot" />TON · THE HEART PROTOCOL</p>
@@ -102,13 +105,13 @@ export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We n
             </motion.div>
           ) : mode === "intro" ? (
             <motion.div key="intro" exit={{ opacity: 0, y: -10 }} className="gate-content flex flex-col items-center">
-              <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.3 }} className="gate-headline">{headline === "We need people with HEART." ? <>We need people<br />with <span className="gate-heart-word">HEART.</span></> : headline}</motion.h1>
+              <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.3 }} className="gate-headline">{headline === "NO HEART. NO ENTRY." ? <>NO HEART.<br /><span className="gate-heart-word">NO ENTRY.</span></> : headline}</motion.h1>
               <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduced ? 0 : 0.5 }} className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                If you don’t hold any <span className="font-semibold text-foreground">$LOCKET</span>… The only way to enter is to <span className="font-semibold text-foreground">Pump my HEART</span>.<br />Swap anything for at least <span className="font-semibold text-gold">${minUsd}</span> into $LOCKET.
+                Prove you have a heart. Hold at least <span className="font-semibold text-gold">${minUsd}</span> of <span className="font-semibold text-foreground">$LOCKET</span> to enter.<br />No $LOCKET yet? Swap anything. Join the heart.
               </motion.p>
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.7 }} className="mt-6 grid w-full max-w-sm gap-3">
-                <HeartButton onClick={() => go("pump")}>Pump my HEART<Heart className="size-4 fill-current" /><ArrowUpRight className="size-4" /></HeartButton>
-                <HeartButton variant="ghost" onClick={() => go("check")} loading={gate.status === "checking" && wanted.current}>I already have HEART<ArrowRight className="size-4" /></HeartButton>
+                <HeartButton onClick={() => go("pump")}>Pump My Heart (${minUsd})<Heart className="size-4 fill-current" /><ArrowUpRight className="size-4" /></HeartButton>
+                <HeartButton variant="ghost" onClick={() => go("check")} loading={gate.status === "checking" && wanted.current}>I Have A Heart ($LOCKET)<ArrowRight className="size-4" /></HeartButton>
               </motion.div>
             </motion.div>
           ) : (
@@ -124,7 +127,7 @@ export function HeartGate({ minUsd = DEFAULT_MIN_USD, children, headline = "We n
         <p className="mt-3 flex items-center gap-1.5 text-[10px] text-muted-foreground"><ShieldCheck className="size-3" />Wallet holding gate · client-side onboarding</p>
         {reactor && <Button variant="ghost" onClick={() => reactor.show(true)} className="mt-2 text-xs text-muted-foreground">Preview the reactor<ArrowUpRight className="size-3" /></Button>}
       </div>
-      <footer className="gate-footer relative z-10 mx-auto flex max-w-5xl items-center justify-between gap-3 border-t border-border px-6 py-5 text-[10px] text-muted-foreground"><span>A LITTLE HEART. A WHOLE NEW WORLD.</span><span>POWERED BY $LOCKET</span></footer>
+      <footer className="gate-footer relative z-10 mx-auto flex max-w-5xl items-center justify-between gap-3 border-t border-border px-6 py-5 text-[10px] text-muted-foreground"><span>A LITTLE HEART. A WHOLE NEW WORLD.</span>{reactor ? <Button variant="ghost" className="h-auto whitespace-normal px-2 py-2 text-right text-xs text-gold" onClick={() => reactor.show(true, "integrate")}>Build with HEART<br />Lovable · Cursor · Windsurf<ArrowUpRight className="size-4 shrink-0" /></Button> : <span>POWERED BY $LOCKET</span>}</footer>
     </main>
   );
 }

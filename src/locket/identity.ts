@@ -1,12 +1,13 @@
 import { IDENTITY_ASSETS, LOCKET_JETTON } from "./config";
 
-export const LOOKS = ["heart", "rebel", "utya", "prism"] as const;
+export const LOOKS = ["heart", "rebel", "utya", "feline", "prism"] as const;
 export type Look = (typeof LOOKS)[number];
 export type Soul = "rose" | "jade" | "ice";
 export const LOOK_DETAILS: Record<Look, { name: string; title: string; symbol: string }> = {
   heart: { name: "Heart Locket", title: "Celestial Heart", symbol: "♥" },
   rebel: { name: "Redo Rebel", title: "Rebel Guardian", symbol: "✦" },
   utya: { name: "Utya Club", title: "Golden Duck", symbol: "◈" },
+  feline: { name: "Feline Club", title: "Velvet Guardian", symbol: "♧" },
   prism: { name: "Prismatic", title: "Prismatic Soul", symbol: "◇" },
 };
 
@@ -84,7 +85,11 @@ export function resolveIdentity(
       if (!nft.verified || canonicalAddress(nft.owner) !== canonicalOwner) continue;
       let look: Look = "prism";
       let label = "Verified NFT";
-      if (assets.redoPlushCollections.some((c) => matches(nft.collection, c))) { look = "rebel"; label = "Redo plush"; }
+      if (assets.heartLocketCollections.some((c) => matches(nft.collection, c))) { look = "heart"; label = "Heart Locket collectible"; }
+      else if (assets.scaredCatCollections.some((c) => matches(nft.collection, c))) { look = "feline"; label = "Scared Cat collectible"; }
+      else if (assets.skittyCollections.some((c) => matches(nft.collection, c))) { look = "feline"; label = "Skitty collectible"; }
+      else if (assets.snoopDoggCollections.some((c) => matches(nft.collection, c))) { look = "prism"; label = "Snoop Dogg collectible"; }
+      else if (assets.redoPlushCollections.some((c) => matches(nft.collection, c))) { look = "rebel"; label = "Redo plush"; }
       else if (assets.utyaCollections.some((c) => matches(nft.collection, c))) { look = "utya"; label = "Utya collectible"; }
       else if (assets.telegramCollections.some((c) => matches(nft.collection, c))) label = "Telegram collectible";
       evidence.push({ look, label, kind: "nft", address: nft.address });

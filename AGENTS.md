@@ -50,6 +50,12 @@ use the editor.
 - Revoke HeartGate children on account switches, disconnects, wrong network and failed fresh checks — a previous wallet's pass must never be reused.
 - Use protocol-reads.ts for positions and totals; never return demo data in production, and disable live mutations until audited get-method and message adapters are connected — setting an address alone is not a safe launch.
 - Do not invent ecosystem usage metrics; show unconfigured registry/indexer states until verified sources exist — wallets, users and integrated apps are different measures.
-- requireTelegram is a presentation check only, never authentication; real protected access requires server-verified signed initData, TON proof and holdings — browser globals can be spoofed.
+- requireTelegram uses the signed-launch server function and expires visible access after five minutes; it is not a session or replay-safe resource authorization — TON proof and protected-resource enforcement remain required.
 
 - Keep the post-gate demo canvas minimal and integration inside the reactor with a return action — host content must not be replaced by developer onboarding.
+
+- Keep reward-routing validation/export pure in reward-routing.ts and execution disabled until audited adapters exist — a planner must never redirect user entitlements.
+- Keep bot secrets inside server handlers and Telegram HMAC verification in the pure Web Crypto verifier — signed launch data is sensitive and must never be logged.
+- HeartShell is opt-in inside HeartCore for new hosts; existing hosts retain their own layout and base theme — integration must not impose a redesign.
+- Use GiftWallet only inside the lazy TON subtree and label illustrative gift art without rarity claims — connection stays recognizable and SSR-safe.
+- Telegram tap haptics are explicit visit-only opt-in and respect quiet/reduced motion — background vibration is disruptive.

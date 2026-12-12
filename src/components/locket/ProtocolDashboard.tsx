@@ -1,4 +1,4 @@
-import { TonConnectButton } from "@tonconnect/ui-react";
+import { GiftWallet } from "./GiftWallet";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { useHeartGate } from "@/hooks/useHeartGate";
@@ -29,8 +29,9 @@ export function ProtocolDashboard({ embedded = false, minUsd = DEFAULT_MIN_USD }
           <HeartLocket size={44} intensity={0.3} look={identity?.look ?? "heart"} soul={identity?.identity.soul ?? "rose"} seed={identity?.identity.seed ?? 0} quiet={identity?.quiet ?? false} />
           <p className="truncate font-display text-2xl font-semibold text-heart">Locket Heart</p>
         </div>
-        <TonConnectButton />
+        <GiftWallet />
       </header>}
+      {embedded && <div className="flex justify-end"><GiftWallet /></div>}
       {identity && <IdentityPanel />}
       {demo && (
         <p className="rounded-md border border-gold/30 bg-gold/10 px-3 py-2 text-center text-xs leading-relaxed text-gold">

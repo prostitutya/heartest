@@ -9,7 +9,7 @@ export function Particles() {
   const reduce = useReducedMotion();
   const { look, quiet } = useIdentity();
   if (reduce || quiet) return null;
-  const glyph = { heart: "♥", rebel: "✦", utya: "◌", prism: "◇" }[look];
+  const glyph = { heart: "♥", rebel: "✦", utya: "◌", feline: "✧", prism: "◇" }[look];
   return (
     <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden" aria-hidden>
       {DOTS.map((p, i) => (

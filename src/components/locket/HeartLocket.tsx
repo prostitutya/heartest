@@ -15,7 +15,7 @@ export interface HeartLocketProps {
   quiet?: boolean;
 }
 
-/** One locket, four hand-drawn crests. All materials inherit semantic theme tokens. */
+/** One locket, five hand-drawn crests. All materials inherit semantic theme tokens. */
 export function HeartLocket({ size = 300, intensity = 0.5, unlocked = false, look = "heart", soul = "rose", seed = 0, animated = true, quiet = false }: HeartLocketProps) {
   const reducedMotion = useReducedMotion();
   const reduce = reducedMotion || quiet || !animated;
@@ -45,6 +45,7 @@ export function HeartLocket({ size = 300, intensity = 0.5, unlocked = false, loo
           <filter id={`${id}-soft`}><feGaussianBlur stdDeviation="4" /></filter>
         </defs>
         {look === "prism" && <g fill="none" stroke="var(--gold)" strokeWidth="0.8" opacity="0.65"><path d="M100 -10 L223 91 L100 201 L-23 91 Z" /><path d="M100 0 L212 91 L100 190 L-12 91 Z" strokeDasharray="2 6" /></g>}
+        {look === "feline" && <g fill="var(--primary-glow)" stroke="var(--gold)" strokeWidth="1.5"><path d="M35 38 L31 5 L66 24Z M165 38 L169 5 L134 24Z" /></g>}
         {look === "rebel" && <g fill="none" stroke="var(--primary-glow)" strokeWidth="3"><path d="M8 15 H-12 V80 M192 15 H212 V80 M65 179 L100 197 L135 179" /><path d="M-15 97 l14 -8 M201 89 l14 8" stroke="var(--gold)" /></g>}
         {(look === "heart" || look === "utya") && [1, -1].map((dir) => <motion.g key={dir} style={{ originX: dir === 1 ? "190px" : "10px", originY: "70px" }} animate={reduce ? {} : { rotate: [0, dir * -6, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}>
           <g transform={dir === 1 ? "" : "translate(200 0) scale(-1 1)"}>{[0, 1, 2].map((k) => <path key={k} d={`M180 ${60 + k * 14} q ${32 - k * 4} ${-30 + k * 6} ${50 - k * 10} ${-22 + k * 14} q -20 ${14 + k * 2} -50 ${30 - k * 4} Z`} fill={paint("wing")} stroke="var(--gold)" strokeOpacity="0.5" strokeWidth="0.8" />)}</g>
@@ -63,6 +64,7 @@ export function HeartLocket({ size = 300, intensity = 0.5, unlocked = false, loo
           {look === "heart" && <><path d="M-14 -16 a20 20 0 1 0 22 26 a16 16 0 1 1 -22 -26 Z" /><path d="M10 -18 l3 7 7 1 -5 5 1.5 7 -6.5 -3.5 -6.5 3.5 1.5 -7 -5 -5 7 -1 Z" /></>}
           {look === "rebel" && <><ellipse cx="-16" cy="-12" rx="6" ry="9" transform="rotate(-22 -16 -12)" /><ellipse cx="-3" cy="-19" rx="5" ry="8" /><ellipse cx="10" cy="-17" rx="5" ry="8" /><ellipse cx="20" cy="-6" rx="5" ry="8" transform="rotate(25 20 -6)" /><path d="M-17 10 Q-8 -13 6 -3 Q24 6 17 17 Q8 22 0 16 Q-18 24 -17 10Z" /></>}
           {look === "utya" && <><path d="M-23 3 Q-7 9 1 -3 Q-2 -17 8 -21 Q25 -22 24 -7 L33 -3 L22 2 Q21 24 -5 24 Q-25 23 -23 3 Z" /><circle cx="15" cy="-12" r="2.2" fill="var(--gem-deep)" stroke="none" /><path d="M-10 9 Q1 3 8 11 Q2 18 -8 16" fill="none" stroke="var(--gold-deep)" strokeWidth="2" /></>}
+          {look === "feline" && <><path d="M-24 -4 L-22 -23 L-8 -13 H8 L22 -23 L24 -4 Q26 22 0 22 Q-26 22 -24 -4Z" /><ellipse cx="-10" cy="0" rx="5" ry="6" fill="var(--gem-deep)" /><ellipse cx="10" cy="0" rx="5" ry="6" fill="var(--gem-deep)" /><path d="M-3 10 H3 L0 13Z M-9 11 L-23 8 M9 11 L23 8" fill="none" stroke="var(--gold-deep)" strokeWidth="1.5" /></>}
           {look === "prism" && <><path d="M-24 -8 L-13 -22 H13 L24 -8 L0 24 Z" /><path d="M-24 -8 H24 M-13 -22 L-7 -8 L0 24 L7 -8 L13 -22 M-7 -8 H7" fill="none" stroke="var(--gold-deep)" strokeWidth="1.3" /></>}
         </g>
         <circle cx="100" cy="22" r="7" fill="none" stroke={paint("gold")} strokeWidth="3.5" />

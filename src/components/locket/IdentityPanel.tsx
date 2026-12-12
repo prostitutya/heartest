@@ -1,4 +1,5 @@
 import { Check, Fingerprint, Gem, LoaderCircle, Palette, RefreshCw, Sparkles, Waves } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { LOOKS, LOOK_DETAILS } from "@/locket/identity";
@@ -7,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { HeartLocket } from "./HeartLocket";
 
 export function IdentityPanel() {
-  const { profile, address, identity, look, selection, select, loading, error, wallet, refresh, quiet, setQuiet } = useIdentity();
+  const { profile, address, identity, look, selection, select, loading, error, wallet, refresh, quiet, setQuiet, haptics, setHaptics } = useIdentity();
   const owned = identity.detected.includes(look);
   const status = selection === "auto" ? (owned ? "Detected" : "Personal") : owned ? "Detected" : "Preview";
   const displayName = profile?.username ? `@${profile.username}` : profile?.first_name || (address ? `${address.slice(0, 5)}…${address.slice(-4)}` : "Your HEART");
@@ -56,8 +57,9 @@ export function IdentityPanel() {
         </section>
         <div className="flex items-center justify-between border-t border-border pt-3">
           <span className="flex items-center gap-2 text-xs text-muted-foreground"><Waves className="size-4" />Quiet aura</span>
-          <Button variant={quiet ? "secondary" : "ghost"} size="sm" aria-pressed={quiet} onClick={() => setQuiet(!quiet)}>{quiet ? "On" : "Off"}</Button>
+          <Switch aria-label="Quiet aura" checked={quiet} onCheckedChange={setQuiet} />
         </div>
+        <div className="flex items-center justify-between gap-3"><span className="text-xs text-muted-foreground">Telegram tap vibrations</span><Switch aria-label="Telegram tap vibrations" checked={haptics} onCheckedChange={setHaptics} disabled={quiet} /></div>
         <p className="text-[10px] leading-relaxed text-muted-foreground">Looks are cosmetic, not proof of ownership. Public wallet holdings are read through TonAPI. Telegram profile details are unverified; private Telegram gifts are not accessed.</p>
       </DialogContent>
     </Dialog>

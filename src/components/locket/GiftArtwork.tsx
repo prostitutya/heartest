@@ -1,0 +1,9 @@
+import { HeartLocket } from './HeartLocket';
+export type GiftKind = 'heart' | 'plush' | 'cat' | 'dogg';
+/** Original gift-inspired miniatures, not priced gifts or ownership evidence. */
+export function GiftArtwork({ kind, size = 34 }: { kind: GiftKind; size?: number }) {
+  if (kind === 'heart') return <HeartLocket size={size} animated={false} />;
+  return <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true" className="gift-miniature shrink-0">
+    {kind === 'plush' ? <><circle cx="12" cy="13" r="8" fill="var(--gold-deep)" /><circle cx="36" cy="13" r="8" fill="var(--gold-deep)" /><ellipse cx="24" cy="29" rx="16" ry="16" fill="var(--gold)" /><ellipse cx="24" cy="34" rx="10" ry="8" fill="var(--metal-light)" /><circle cx="17" cy="25" r="2" fill="var(--gem-deep)" /><circle cx="31" cy="25" r="2" fill="var(--gem-deep)" /><path d="M21 31 Q24 35 27 31" fill="var(--gem-deep)" /></> : kind === 'cat' ? <><path d="M7 22 L8 5 L21 15 H27 L40 5 L41 23 Q44 43 24 44 Q4 43 7 22Z" fill="var(--primary-glow)" stroke="var(--gold)" strokeWidth="1.5" /><ellipse cx="17" cy="26" rx="5" ry="6" fill="var(--metal-light)" /><ellipse cx="31" cy="26" rx="5" ry="6" fill="var(--metal-light)" /><circle cx="17" cy="27" r="2" fill="var(--gem-deep)" /><circle cx="31" cy="27" r="2" fill="var(--gem-deep)" /><path d="M22 35 L26 35 L24 38Z" fill="var(--gem-deep)" /></> : <><path d="M12 13 Q0 18 6 37 L13 33 M36 13 Q48 18 42 37 L35 33" fill="var(--gold-deep)" /><rect x="11" y="9" width="26" height="34" rx="12" fill="var(--gold)" /><path d="M10 12 Q24 0 38 12 V18 H10Z" fill="var(--primary)" /><path d="M10 24 H38 M13 23 L22 23 L20 29 H15Z M26 23 H35 L33 29 H28Z" fill="var(--gem-deep)" stroke="var(--metal-light)" strokeWidth="1" /><ellipse cx="24" cy="35" rx="4" ry="3" fill="var(--gem-deep)" /></>}
+  </svg>;
+}

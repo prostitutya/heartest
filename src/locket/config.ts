@@ -4,7 +4,7 @@ export const LOCKET_JETTON = "EQBSgq-9i6aJhO1HKUK6BcrvuXIs5i4gN4_E2rukQ41gQtqq";
 /**
  * Address of the deployed Locket Heart vault contract.
  * Empty string = demo vault: lock/claim/withdraw are simulated locally so the UI can be explored
- * before the contract ships. Set it (or VITE_LOCKET_VAULT) to switch every action on-chain.
+ * before the contract ships. Set it (or VITE_LOCKET_VAULT) to select live mode; audited read/write adapters are still required.
  */
 export const LOCKET_VAULT: string = import.meta.env["VITE_LOCKET_VAULT"] ?? "";
 
@@ -27,10 +27,18 @@ export const IDENTITY_ASSETS: {
   redoPlushCollections: readonly string[];
   utyaCollections: readonly string[];
   telegramCollections: readonly string[];
+  heartLocketCollections: readonly string[];
+  scaredCatCollections: readonly string[];
+  skittyCollections: readonly string[];
+  snoopDoggCollections: readonly string[];
 } = {
   redoJetton: "0:59fdc69f3f20ebe4a513b3468dc61d194c3864a4464e3662c903648d1a52e6e0",
   utyasJetton: "",
   redoPlushCollections: [],
   utyaCollections: [],
   telegramCollections: [],
+  heartLocketCollections: [],
+  scaredCatCollections: [],
+  skittyCollections: [],
+  snoopDoggCollections: [],
 };
